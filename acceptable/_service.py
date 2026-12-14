@@ -133,6 +133,8 @@ class APIMetadata:
                 group_apis[name] = OrderedDict()
                 group_apis[name]["service"] = svc_name
                 group_apis[name]["api_group"] = group.name
+                if api.tags:
+                    group_apis[name]["tags"] = list(api.tags)
                 group_apis[name]["api_name"] = api.name
                 group_apis[name]["introduced_at"] = api.introduced_at
                 group_apis[name]["methods"] = api.methods
@@ -242,6 +244,7 @@ class AcceptableService:
         title=None,
         *,
         response_status=200,
+        tags=None,
         **options,
     ):
         """Add an API to the service.
@@ -250,6 +253,7 @@ class AcceptableService:
         :param name: This is the name of the api, and will be registered with
             flask apps under.
         :param response_status: HTTP status to document, not the status to return.
+        :param tags: Additional documentation groups for this API.
 
         Other keyword arguments may be used, and they will be passed to the
         flask application when initialised. Of particular interest is the
@@ -268,6 +272,7 @@ class AcceptableService:
             title=title,
             location=location,
             response_status=response_status,
+            tags=tags,
         )
         self.metadata.register_api(self.name, self.group, api)
         return api
@@ -333,6 +338,7 @@ class AcceptableAPI:
         title=None,
         *,
         response_status=200,
+        tags=None,
     ):
 
         self.service = service
@@ -340,6 +346,8 @@ class AcceptableAPI:
         self.url = url
         self.introduced_at = introduced_at
         self.options = options or {}
+        primary_group = getattr(service, "group", None) or "default"
+        self.tags = sorted(set(tags or ()) - {primary_group})
         self.view_fn = None
         self.view_fn_location = None
         self.docs = None

@@ -1,5 +1,10 @@
 Version Next
 
+Version 0.45
+
+  * Add endpoint ``tags`` for extra documentation and OpenAPI groups.
+  * Add an index heading, title-sorted navigation and extension-aware
+    changelog links, including ``-deprecated`` anchors.
   * Add a ``response_status`` argument to ``service.api()`` and
     ``service.django_api()`` to document non-200 responses in metadata
     and OpenAPI output (default ``200``).

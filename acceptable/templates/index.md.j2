@@ -2,6 +2,8 @@
 title: {{service_name}} Documentation
 ---
 
+# {{service_name}} Documentation
+
 This is the documentation for version {{ version }} of {{service_name}}.
 
 {% if changelog %}
@@ -10,8 +12,17 @@ This is the documentation for version {{ version }} of {{service_name}}.
 {% for version, api_logs in changelog.items() | sort(reverse=True) %}
  * Version {{ version }}:
     {% for (group, api_name), log in api_logs.items() | sort %}
-    * [{{ api_name }}]({{group}}.html#{{api_name}}): {{ log }}
+    * [{{ api_name }}]({{group}}.{{extension}}#{{api_name}}{{ '-deprecated' if (group, api_name) in deprecated }}): {{ log }}
     {% endfor %}
 {% endfor %}
 
 {% endif %}
+
+```{toctree}
+:hidden:
+
+self
+{% for page in navigation[1:] | sort(attribute="title") %}
+{{ page.location }}
+{% endfor %}
+```

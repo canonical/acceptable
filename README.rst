@@ -60,6 +60,18 @@ your view returns. For different response statuses on the same URL, declare
 each method separately. If you split an existing declaration, lint reports
 a moved method as removed even if it is still served at the same URL.
 
+Additional documentation groups can be assigned with ``tags``::
+
+    service = AcceptableService('example', group='bins')
+    service.api(
+        '/bins/<filename>', 'bin_download', introduced_at=1,
+        tags=['archive', 'download']
+    )
+
+The primary group and Flask routing are unchanged. Non-empty, sorted ``tags``
+are stored in ``api.json``; OpenAPI also includes the primary group. Markdown
+is rendered for every group. Duplicate tags and a flat tag matching the
+primary group are ignored. The index lists all pages by title.
 
 Django
 ------

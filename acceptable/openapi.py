@@ -125,8 +125,12 @@ def convert_endpoint_to_operation(
     if endpoint.params_schema:
         query_parameters = json.loads(json.dumps(endpoint.params_schema))
 
+    tags = set(endpoint.tags)
+    if endpoint.service.group:
+        tags.add(endpoint.service.group)
+
     return OasOperation(
-        tags=[endpoint.service.group] if endpoint.service.group else [],
+        tags=sorted(tags),
         summary=endpoint.title,
         description=endpoint.docs,
         operation_id=f"{endpoint.name}-{method}",
