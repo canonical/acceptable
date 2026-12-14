@@ -121,3 +121,20 @@ def test_changelog_links_follow_the_documentation_extension(extension):
     serialized, _ = metadata.serialize()
     index = dict(main.render_markdown(serialized, args))[f"en/index.{extension}"]
     assert f"[bin_info](bins.{extension}#bin_info): Added bin info" in index
+
+
+def test_changelog_links_to_deprecated_apis_use_the_deprecated_anchor():
+    metadata = APIMetadata()
+    service = AcceptableService("store", group="bins", metadata=metadata)
+    old_api = service.api("/old", "old_bin", introduced_at=1, deprecated_at=2)
+    old_api.docs = "Documentation for old_bin"
+    old_api.changelog(2, "Old")
+    new_api = service.api("/new", "new_bin", introduced_at=1)
+    new_api.docs = "Documentation for new_bin"
+    new_api.changelog(2, "New")
+
+    serialized, _ = metadata.serialize()
+    pages = dict(main.render_markdown(serialized, _render_args()))
+    assert "\n## old_bin **(DEPRECATED)**\n" in pages["en/bins.md"]
+    assert "[old_bin](bins.md#old_bin-deprecated): Old" in pages["en/index.md"]
+    assert "[new_bin](bins.md#new_bin): New" in pages["en/index.md"]

@@ -258,6 +258,7 @@ def render_markdown(metadata, cli_args):
     navigation = [{"title": "Index", "location": "index." + cli_args.extension}]
     version = metadata.pop("$version", None)
     changelog = defaultdict(dict)
+    deprecated = set()
 
     for group in metadata:
         apis = metadata[group]["apis"]
@@ -268,6 +269,8 @@ def render_markdown(metadata, cli_args):
 
     for group, info in list(metadata.items()):
         for name, api in info["apis"].items():
+            if api.get("deprecated_at"):
+                deprecated.add((group, api["api_name"]))
             for tag in sorted(set(api.get("tags") or ())):
                 tagged = metadata.setdefault(
                     tag, {"title": tag.replace("-", " ").title(), "apis": {}}
@@ -311,6 +314,7 @@ def render_markdown(metadata, cli_args):
             version=version,
             service_name=cli_args.name,
             changelog=changelog,
+            deprecated=deprecated,
             navigation=navigation,
             extension=cli_args.extension,
         ),
