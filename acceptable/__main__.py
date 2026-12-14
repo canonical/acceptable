@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from collections import OrderedDict, defaultdict
+from copy import deepcopy
 from importlib import import_module
 
 import yaml
@@ -253,6 +254,7 @@ def render_cmd(cli_args):
 
 
 def render_markdown(metadata, cli_args):
+    metadata = deepcopy(metadata)  # make a copy to avoid mutating the original
     navigation = [{"title": "Index", "location": "index." + cli_args.extension}]
     version = metadata.pop("$version", None)
     changelog = defaultdict(dict)
@@ -264,6 +266,19 @@ def render_markdown(metadata, cli_args):
             for changed_version, log in api.get("changelog", {}).items():
                 changelog[changed_version][(group, api["api_name"])] = log
 
+    for group, info in list(metadata.items()):
+        for name, api in info["apis"].items():
+            for tag in sorted(set(api.get("tags") or ())):
+                tagged = metadata.setdefault(
+                    tag, {"title": tag.replace("-", " ").title(), "apis": {}}
+                )
+                tagged["apis"][name] = api
+
+    group_titles = {
+        group: info.get("title", group.title()) for group, info in metadata.items()
+    }
+    for group, info in metadata.items():
+        apis = info["apis"]
         documented_apis = [
             api for api in apis.values() if not api.get("undocumented", False)
         ]
@@ -279,7 +294,7 @@ def render_markdown(metadata, cli_args):
             sorted_apis = group_apis + deprecated_apis
 
             page_file = "{}.{}".format(group, cli_args.extension)
-            page = {"title": group.title(), "location": page_file}
+            page = {"title": group_titles[group], "location": page_file}
             navigation.append(page)
 
             path = os.path.join("en", page_file)
@@ -293,7 +308,11 @@ def render_markdown(metadata, cli_args):
     yield (
         os.path.join("en", "index." + cli_args.extension),
         cli_args.index_template.render(
-            version=version, service_name=cli_args.name, changelog=changelog
+            version=version,
+            service_name=cli_args.name,
+            changelog=changelog,
+            navigation=navigation,
+            extension=cli_args.extension,
         ),
     )
 
